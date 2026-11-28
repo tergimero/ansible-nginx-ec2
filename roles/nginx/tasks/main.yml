@@ -1,0 +1,26 @@
+---
+- name: Configure Nginx web server
+  block:
+    - name: Install Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+
+    - name: Start and enable Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Deploy custom HTML page
+      ansible.builtin.copy:
+        src: index.html
+        dest: /var/www/html/index.html
+        owner: root
+        group: root
+        mode: '0644'
+
+  rescue:
+    - name: Report deployment failure
+      ansible.builtin.fail:
+        msg: "Nginx deployment failed. Check system logs."
