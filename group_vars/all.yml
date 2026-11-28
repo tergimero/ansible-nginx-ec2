@@ -1,5 +1,5 @@
 ---
-environment: development
+deployment_environment: development
 nginx_port: 80
 nginx_package: nginx
 nginx_document_root: /var/www/html
