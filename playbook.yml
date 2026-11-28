@@ -1,27 +1,35 @@
 ---
+- name: Prepare EC2 infrastructure
+  hosts: webservers
+  become: true
+  roles:
+    - common
+
 - name: Deploy Nginx web server
   hosts: webservers
   become: true
+  roles:
+    - nginx
 
+- name: Validate website deployment
+  hosts: webservers
+  gather_facts: false
   tasks:
-    - name: Update system package cache
-      ansible.builtin.apt:
-        update_cache: true
-        cache_valid_time: 3600
+    - name: Verify Nginx HTTP response
+      ansible.builtin.uri:
+        url: "http://localhost:{{ nginx_port }}"
+        status_code: 200
+        return_content: true
+      register: website_result
+      retries: 3
+      delay: 5
+      until: website_result.status == 200
 
-    - name: Install Nginx
-      ansible.builtin.apt:
-        name: nginx
-        state: present
+    - name: Verify custom HTML content
+      ansible.builtin.assert:
+        that:
+          - "'Deployment Successful!' in website_result.content"
 
-    - name: Start and enable Nginx
-      ansible.builtin.service:
-        name: nginx
-        state: started
-        enabled: true
-
-    - name: Deploy custom HTML page
-      ansible.builtin.copy:
-        src: index.html
-        dest: /var/www/html/index.html
-        mode: '0644'
+    - name: Display deployment status
+      ansible.builtin.debug:
+        msg: "Nginx deployment validated successfully"

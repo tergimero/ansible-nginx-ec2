@@ -3,19 +3,19 @@
   block:
     - name: Install Nginx
       ansible.builtin.apt:
-        name: nginx
+        name: "{{ nginx_package }}"
         state: present
 
     - name: Start and enable Nginx
       ansible.builtin.service:
-        name: nginx
+        name: "{{ nginx_package }}"
         state: started
         enabled: true
 
     - name: Deploy custom HTML page
       ansible.builtin.copy:
         src: index.html
-        dest: /var/www/html/index.html
+        dest: "{{ nginx_document_root }}/index.html"
         owner: root
         group: root
         mode: '0644'
